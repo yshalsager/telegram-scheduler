@@ -23,18 +23,20 @@ export const getScheduleTimeStamps = (
     // 1st: Set date to new Date(`${scheduleStartDate} ${scheduleStartTime}`);
     // next: Add scheduleInterval if date < scheduleStopTime
     // else Set date to old date + 1 day, and time to scheduleNewDayStartTime
-    let date = new Date(`${scheduleStartDate} ${scheduleStartTime}`)
+    let date = new Date(`${scheduleStartDate}T${scheduleStartTime}`)
     const [stopHour, stopMinute] = scheduleStopTime.split(':').map(x => parseInt(x))
     const [newDayHour, newDayMinute] = scheduleNewDayStartTime.split(':').map(x => parseInt(x))
-    for (let index = 1; index < total + 1; index++) {
-        const newDate = addMinutes(date, scheduleInterval)
-        if (
-            newDate.getHours() === 0 || // 12 AM Case
-            isAfter(newDate, set(date, {hours: stopHour, minutes: stopMinute}))
-        ) {
-            date = set(toDate(addDays(date, 1)), {hours: newDayHour, minutes: newDayMinute})
-        } else {
-            date = newDate
+    for (let index = 0; index < total; index++) {
+        if (index > 0) {
+            const next_date = addMinutes(date, scheduleInterval)
+            if (isAfter(next_date, set(date, {hours: stopHour, minutes: stopMinute}))) {
+                date = set(toDate(addDays(date, 1)), {
+                    hours: newDayHour,
+                    minutes: newDayMinute,
+                })
+            } else {
+                date = next_date
+            }
         }
         timeStamps.push({
             date,

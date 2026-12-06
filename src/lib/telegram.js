@@ -1,7 +1,7 @@
 import {TelegramClient} from 'telegram'
 import {StringSession} from 'telegram/sessions'
 
-class Telegram {
+export class Telegram {
     /**
      * Creates an instance of Telegram.
      *
@@ -141,39 +141,39 @@ class Telegram {
      * Each object should contain the following properties: prefix, text, suffix, and unixTimestamp.
      * The method concatenates the prefix, text, and suffix properties to form the message text, and uses the unixTimestamp property to schedule when the message should be sent. chatID: The ID of the chat to which the messages will be sent.
      * @param {string} chatID - The ID of the chat to send the message to
+     * @param {Function} [onProgress] - Called after each message is scheduled
      * @returns {undefined}
      */
-    async batchSendMessage(messages, chatID) {
+    async batchSendMessage(messages, chatID, onProgress) {
         if (!messages) return
-        for (const message of messages) {
-            try {
-                await this.sendScheduledMessage(
-                    message.prefix + message.text + message.suffix,
-                    chatID,
-                    message.unixTimestamp,
-                )
-            } catch (error) {
-                console.error(error)
-                if (error.errorMessage === 'FLOOD') {
-                    console.warn(`Got flood wait, will sleep for ${error.seconds} seconds.`)
-                    await new Promise(resolve => setTimeout(resolve, error.seconds * 1000))
-                } else throw error
+        let sent_count = 0
+        for (const [index, message] of messages.entries()) {
+            let scheduled = false
+            while (!scheduled) {
+                try {
+                    await this.sendScheduledMessage(
+                        message.prefix + message.text + message.suffix,
+                        chatID,
+                        message.unixTimestamp,
+                    )
+                    scheduled = true
+                } catch (error) {
+                    console.error(error)
+                    if (error.errorMessage === 'FLOOD' && Number.isFinite(error.seconds)) {
+                        console.warn(`Got flood wait, will sleep for ${error.seconds} seconds.`)
+                        await new Promise(resolve => setTimeout(resolve, error.seconds * 1000))
+                    } else {
+                        error.sent_count = sent_count
+                        throw error
+                    }
+                }
             }
-            // Wait for 1 seconds after sending a message
-            await new Promise(resolve => setTimeout(resolve, 1 * 1000))
+            sent_count += 1
+            onProgress?.(sent_count)
+            if (index < messages.length - 1) {
+                await new Promise(resolve => setTimeout(resolve, 1000))
+            }
         }
-        // const results = await Promise.all(
-        // 	messages.map((message) => {
-        // 		this.sendScheduledMessage(
-        // 			message.prefix + message.text + message.suffix,
-        // 			chatID,
-        // 			message.unixTimestamp
-        // 		);
-        // 	})
-        // );
-        // const validResults = results.filter((result) => !(result instanceof Error));
-        // results.filter((result) => result instanceof Error).forEach((result) => console.error(result));
-        // return validResults.length === results.length;
     }
 }
 
