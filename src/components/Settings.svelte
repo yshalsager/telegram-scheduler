@@ -1,34 +1,51 @@
 <script>
+import CaretDown from 'phosphor-svelte/lib/CaretDown'
+
 import {switchTheme} from '../lib/theme.js'
-let themes = [
+import {theme} from '../store.js'
+
+const themes = [
     {value: 'telegram', name: `الوضع الفاتح`},
     {value: 'telegramDark', name: `الوضع الداكن`},
 ]
-let selectedTheme = $state()
 </script>
 
-<div class="mt-16 grid grid-cols-2 gap-4">
-    <div class="text-center font-bold">السمة</div>
-    <div>
-        <select
-            bind:value={selectedTheme}
-            onchange={() => switchTheme(selectedTheme)}
-            class="select select-bordered select-primary w-full max-w-xs"
-        >
-            {#each themes as theme}
-                <option value={theme.value}>
-                    {theme.name}
-                </option>
-            {/each}
-        </select>
-    </div>
-    <div class="text-center font-bold">تقسيم الملف بالسطر الذي يبدأ ب:</div>
-    <div>
+<section class="settings-page">
+    <header class="settings-heading">
+        <h1>الإعدادات</h1>
+    </header>
+
+    <div class="settings-form">
+        <label class="field-group" for="theme-setting">
+            <span>السمة</span>
+        </label>
+        <div class="select-field">
+            <select
+                id="theme-setting"
+                dir="auto"
+                value={$theme}
+                onchange={event => switchTheme(event.currentTarget.value)}
+                class="editorial-field"
+            >
+                {#each themes as theme_option (theme_option.value)}
+                    <option value={theme_option.value}>
+                        {theme_option.name}
+                    </option>
+                {/each}
+            </select>
+            <CaretDown size={17} weight="bold" aria-hidden="true" />
+        </div>
+
+        <label class="field-group" for="separator-setting">
+            <span>تقسيم الملف بالسطر الذي يبدأ بـ</span>
+        </label>
         <input
+            id="separator-setting"
+            dir="auto"
             type="text"
             placeholder="-"
-            class="input input-bordered input-primary w-full max-w-xs"
+            class="editorial-field"
             value="-"
         />
     </div>
-</div>
+</section>
