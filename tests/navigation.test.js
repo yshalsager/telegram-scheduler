@@ -11,7 +11,9 @@ const hooks = registerHooks({
                 ? `export const browser = ${browser}`
                 : specifier === '$app/navigation'
                   ? navigation
-                  : null
+                  : specifier === '$app/paths'
+                    ? 'export const resolve = value => value'
+                    : null
         return source === null
             ? nextResolve(specifier, context)
             : {url: `data:text/javascript,${encodeURIComponent(source)}`, shortCircuit: true}

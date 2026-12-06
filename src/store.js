@@ -5,6 +5,9 @@ import {isEmpty} from './lib/utils.js'
 // Toast
 export const toastMessage = writable('')
 
+// Active batch scheduling
+export const is_scheduling = writable(false)
+
 // Theme
 export const theme = writable(
     (browser && localStorage.getItem('theme')) ??
@@ -14,7 +17,11 @@ export const theme = writable(
             'telegram'),
 )
 
-browser && theme.subscribe(value => localStorage.setItem('theme', value))
+browser &&
+    theme.subscribe(value => {
+        localStorage.setItem('theme', value)
+        document.documentElement.dataset.theme = value
+    })
 
 // Telegram String Session
 export const telegramStringSession = writable((browser && localStorage.getItem('tss')) || '')
@@ -31,12 +38,8 @@ export const telegramApiHash = writable((browser && localStorage.getItem('tah'))
 
 browser && telegramApiHash.subscribe(value => localStorage.setItem('tah', value))
 
-// Login state
-export const isAuthenticated = writable(
-    (browser && sessionStorage.getItem('tia') === 'true') || false,
-)
-
-browser && isAuthenticated.subscribe(value => sessionStorage.setItem('tia', value))
+// The live Telegram client is in memory, so authentication must be too.
+export const isAuthenticated = writable(false)
 
 // LoggedIn User
 export const telegramUser = writable((browser && JSON.parse(localStorage.getItem('tlu'))) || {})
