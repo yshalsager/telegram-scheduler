@@ -8,6 +8,7 @@ node_modules
 .env.*
 !.env.example
 renovate.json5
+.impeccable/
 
 # Ignore files for PNPM, NPM and YARN
 pnpm-lock.yaml

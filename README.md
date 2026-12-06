@@ -2,9 +2,9 @@
 
 > A simple web app to batch send/schedule messages from text file to Telegram chat.
 
-![screenshot](screenshot.png)
+![Light interface](screenshot.png)
 
-![screenshot](screenshot_dark.png)
+![Dark interface](screenshot_dark.png)
 
 ## Demo
 
