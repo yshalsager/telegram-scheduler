@@ -4,9 +4,9 @@ import {page} from '$app/state'
 
 import Moon from 'phosphor-svelte/lib/Moon'
 import PaperPlaneTilt from 'phosphor-svelte/lib/PaperPlaneTilt'
-import SignIn from 'phosphor-svelte/lib/SignIn'
 import SignOut from 'phosphor-svelte/lib/SignOut'
 import Sun from 'phosphor-svelte/lib/Sun'
+import UserCircle from 'phosphor-svelte/lib/UserCircle'
 
 import {logOut} from '../lib/logout.js'
 import {showToast} from '../lib/toast.js'
@@ -47,7 +47,7 @@ function log_out_and_notify() {
             </button>
         {:else if page.url.pathname !== '/login'}
             <a class="header-login" href={resolve('/login')} aria-label="تسجيل الدخول">
-                <SignIn size={20} weight="bold" aria-hidden="true" />
+                <UserCircle size={21} weight="bold" aria-hidden="true" />
                 <span>تسجيل الدخول</span>
             </a>
         {/if}
@@ -61,8 +61,10 @@ function log_out_and_notify() {
                 onchange={event => toggleTheme(event.currentTarget.value)}
                 value={$theme}
             />
-            <span class="theme-icon light"><Sun size={19} weight="bold" aria-hidden="true" /></span>
-            <span class="theme-icon dark"><Moon size={18} weight="bold" aria-hidden="true" /></span>
+            <span class="theme-icon light">
+                <Moon size={18} weight="bold" aria-hidden="true" />
+            </span>
+            <span class="theme-icon dark"><Sun size={19} weight="bold" aria-hidden="true" /></span>
         </label>
     </div>
 </header>

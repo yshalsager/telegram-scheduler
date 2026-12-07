@@ -1,14 +1,10 @@
 <script>
 import {format} from 'date-fns'
+import {time_formatter} from '../lib/arabic.js'
 
-let {author = '', messageDateTime, number = 1, text = ''} = $props()
+let {messageDateTime, number = 1, text = ''} = $props()
 
 const number_formatter = new Intl.NumberFormat('ar-EG')
-const time_formatter = new Intl.DateTimeFormat('ar-EG', {
-    weekday: 'long',
-    hour: 'numeric',
-    minute: '2-digit',
-})
 </script>
 
 <article class="publication-message">
@@ -24,5 +20,4 @@ const time_formatter = new Intl.DateTimeFormat('ar-EG', {
         {/if}
     </header>
     <p dir="auto">{text}</p>
-    <footer>{author}</footer>
 </article>

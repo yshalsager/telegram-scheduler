@@ -1,4 +1,6 @@
 <script>
+import {page} from '$app/state'
+
 import {addMinutes, format, isSameDay, isValid} from 'date-fns'
 import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft'
 import CaretDown from 'phosphor-svelte/lib/CaretDown'
@@ -10,6 +12,7 @@ import UploadSimple from 'phosphor-svelte/lib/UploadSimple'
 import WarningCircle from 'phosphor-svelte/lib/WarningCircle'
 import X from 'phosphor-svelte/lib/X'
 
+import {format_message_count} from '../lib/arabic.js'
 import {getScheduleTimeStamps} from '../lib/datetime.js'
 import {splitTextContent} from '../lib/files.js'
 import {telegram} from '../lib/telegram.js'
@@ -18,14 +21,14 @@ import Expandable from './Expandable.svelte'
 import Message from './Message.svelte'
 import Redirect from './Redirect.svelte'
 
-const chats_promise = $derived($isAuthenticated ? telegram.getAllChats() : Promise.resolve([]))
 const number_formatter = new Intl.NumberFormat('ar-EG')
-const date_formatter = new Intl.DateTimeFormat('ar-EG', {
+const date_formatter = new Intl.DateTimeFormat('ar-EG-u-hc-h23', {
     weekday: 'short',
     day: 'numeric',
     month: 'short',
-    hour: 'numeric',
+    hour: '2-digit',
     minute: '2-digit',
+    hour12: false,
 })
 
 function make_default_start() {
@@ -42,6 +45,11 @@ function make_default_start() {
 
 const default_start = make_default_start()
 
+const preview_state =
+    import.meta.env.DEV && page.url.searchParams.get('preview') === '1'
+        ? page.url.searchParams.get('state') || 'ideal'
+        : ''
+let load_chats = () => ($isAuthenticated ? telegram.getAllChats() : Promise.resolve([]))
 let selected_file = $state()
 let selected_chat = $state('')
 let files = $state()
@@ -66,6 +74,31 @@ let show_all_messages = $state(false)
 let animate_schedule = $state(false)
 let timing_checked_at = $state(new Date())
 
+if (import.meta.env.DEV && preview_state) {
+    const preview_has_messages = ['ideal', 'loading', 'error', 'partial'].includes(preview_state)
+    const preview_ready = ['ideal', 'partial'].includes(preview_state)
+
+    if (preview_has_messages) {
+        selected_file = 'رسائل-الأسبوع.txt'
+        raw_text = '- الرسالة الأولى\n- الرسالة الثانية\n- الرسالة الثالثة'
+        active_stage = preview_ready ? 4 : 2
+        furthest_stage = preview_ready ? 4 : 2
+    }
+    if (preview_ready) selected_chat = '-1001|قناة تجريبية'
+    if (preview_state === 'partial') {
+        sending_error =
+            'توقفت الجدولة بعد رسالتين. راجع المحادثة في تيليجرام قبل أي محاولة جديدة لتجنب التكرار.'
+        sent_count = 2
+    }
+    load_chats = () => {
+        if (preview_state === 'loading') return new Promise(() => {})
+        if (preview_state === 'error')
+            return Promise.reject(new Error('تعذّر الاتصال التجريبي بتيليجرام.'))
+        return Promise.resolve([{id: '-1001', title: 'قناة تجريبية'}])
+    }
+}
+
+const chats_promise = $derived.by(load_chats)
 const [selected_chat_id, selected_chat_title] = $derived(selected_chat?.split('|') || ['', ''])
 
 const raw_text_messages = $derived.by(() => {
@@ -145,7 +178,7 @@ const action_label = $derived.by(() => {
     if (sending_error && sent_count > 0) return 'راجع تيليجرام قبل أي محاولة جديدة'
     if (active_stage < 3) return 'التالي'
     if (active_stage === 3) return 'مراجعة الدفعة'
-    return `جدولة ${number_formatter.format(raw_text_messages.length)} رسالة في «${selected_chat_title}»`
+    return `جدولة ${format_message_count(raw_text_messages.length, true)} في «${selected_chat_title}»`
 })
 
 function time_to_minutes(time) {
@@ -272,7 +305,7 @@ async function schedule_batch() {
         console.error(error)
         sent_count = error.sent_count ?? sent_count
         sending_error = sent_count
-            ? `توقفت الجدولة بعد ${number_formatter.format(sent_count)} رسالة. راجع المحادثة في تيليجرام قبل أي محاولة جديدة لتجنب التكرار.`
+            ? `توقفت الجدولة بعد ${format_message_count(sent_count, true)}. راجع المحادثة في تيليجرام قبل أي محاولة جديدة لتجنب التكرار.`
             : 'تعذّرت الجدولة. تحقق من اتصالك وصلاحيات النشر في الوجهة ثم حاول مجدداً.'
     } finally {
         is_scheduling.set(false)
@@ -285,10 +318,12 @@ function run_primary_action() {
 }
 </script>
 
-<Redirect url="/login/" condition={isLoggedOut} />
-<Redirect url="/login/" condition={isLoggedOutCompletely} />
+{#if !preview_state}
+    <Redirect url="/login/" condition={isLoggedOut} />
+    <Redirect url="/login/" condition={isLoggedOutCompletely} />
+{/if}
 
-{#if $isAuthenticated}
+{#if $isAuthenticated || preview_state}
     <div class="scheduler-shell">
         <header class="scheduler-heading">
             <div class="workspace-title">
@@ -360,7 +395,7 @@ function run_primary_action() {
                             <span>
                                 <strong dir="auto">{selected_file}</strong>
                                 <small>
-                                    {number_formatter.format(raw_text_messages.length)} رسالة مستخرجة
+                                    {format_message_count(raw_text_messages.length)}
                                 </small>
                             </span>
                             <b>تغيير الملف</b>
@@ -526,7 +561,8 @@ function run_primary_action() {
                         <label>
                             <span>وقت البداية</span>
                             <input
-                                dir="auto"
+                                dir="ltr"
+                                lang="ar-EG-u-hc-h23"
                                 class="editorial-field"
                                 type="time"
                                 bind:value={schedule_start_time}
@@ -554,7 +590,8 @@ function run_primary_action() {
                             <label>
                                 <span>إيقاف النشر بعد الساعة</span>
                                 <input
-                                    dir="auto"
+                                    dir="ltr"
+                                    lang="ar-EG-u-hc-h23"
                                     class="editorial-field"
                                     type="time"
                                     bind:value={schedule_stop_time}
@@ -564,7 +601,8 @@ function run_primary_action() {
                             <label>
                                 <span>استئناف النشر في اليوم التالي</span>
                                 <input
-                                    dir="auto"
+                                    dir="ltr"
+                                    lang="ar-EG-u-hc-h23"
                                     class="editorial-field"
                                     type="time"
                                     bind:value={schedule_new_day_start_time}
@@ -603,7 +641,7 @@ function run_primary_action() {
                         </div>
                         <div>
                             <dt>حجم الدفعة</dt>
-                            <dd>{number_formatter.format(raw_text_messages.length)} رسالة</dd>
+                            <dd>{format_message_count(raw_text_messages.length)}</dd>
                         </div>
                         <div>
                             <dt>نطاق النشر</dt>
@@ -666,7 +704,7 @@ function run_primary_action() {
                         <p>كل رسالة وموعدها كما سيظهران في الدفعة</p>
                     </div>
                     <span class="message-count">
-                        {number_formatter.format(raw_text_messages.length)} رسائل
+                        {format_message_count(raw_text_messages.length)}
                     </span>
                 </div>
 
@@ -705,7 +743,6 @@ function run_primary_action() {
                                 >
                                     <Message
                                         number={index + 1}
-                                        author={selected_chat_title || 'وجهة النشر'}
                                         text={`${message_prefix}${message.text}${message_suffix}`}
                                         messageDateTime={message.date}
                                     />
@@ -721,7 +758,7 @@ function run_primary_action() {
                         >
                             {show_all_messages
                                 ? 'عرض أول ١٠٠ رسالة فقط'
-                                : `عرض كل الرسائل (${number_formatter.format(text_messages.length)})`}
+                                : `عرض كل الرسائل (${format_message_count(text_messages.length)})`}
                         </button>
                     {/if}
                 {/if}
@@ -736,7 +773,7 @@ function run_primary_action() {
                 </div>
                 <div>
                     <dt>حجم الدفعة</dt>
-                    <dd>{number_formatter.format(raw_text_messages.length)} رسالة</dd>
+                    <dd>{format_message_count(raw_text_messages.length)}</dd>
                 </div>
                 <div class="range-fact">
                     <dt>نطاق النشر</dt>

@@ -86,7 +86,7 @@
     --muted: #625e55;
     --faint: #e9ddc6;
     --blue: #2481cc;
-    --blue-surface: #2481cc;
+    --blue-surface: #1768a7;
     --blue-deep: #1768a7;
     --yellow: #f4c84a;
     --coral: #e85d4a;
@@ -103,6 +103,9 @@
     --batch-muted: #514a39;
     --primary-background: #1768a7;
     --primary-color: #ffffff;
+    --disabled-background: #ded4c2;
+    --disabled-color: #514d45;
+    --disabled-border: #817b6e;
     --accent-ink: #17212b;
     --on-blue: #ffffff;
     --on-coral: #ffffff;
@@ -138,6 +141,9 @@
     --batch-muted: #352a12;
     --primary-background: #1d73aa;
     --primary-color: #ffffff;
+    --disabled-background: #3b3d34;
+    --disabled-color: #f3ead7;
+    --disabled-border: #74766b;
     --accent-ink: #171710;
     --on-blue: #ffffff;
     --on-coral: #19120f;
@@ -401,7 +407,7 @@ label[for] {
 .publication-heading p {
     margin: 6px 0 0;
     color: var(--muted);
-    font-size: 0.74rem;
+    font-size: 0.78rem;
     font-weight: 650;
 }
 
@@ -423,7 +429,7 @@ label[for] {
     border: 0;
     background: transparent;
     color: var(--muted);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 800;
     line-height: 1.35;
 }
@@ -700,7 +706,10 @@ textarea.editorial-field:placeholder-shown {
 }
 
 .text-action {
+    display: inline-flex;
     width: fit-content;
+    min-height: 44px;
+    align-items: center;
     padding: 3px 0;
     border: 0;
     border-bottom: 1px solid currentColor;
@@ -805,7 +814,7 @@ textarea.editorial-field:placeholder-shown {
     margin: 14px 0 0;
     padding: 11px 12px;
     border-radius: 10px;
-    font-size: 0.73rem;
+    font-size: 0.75rem;
     font-weight: 650;
     line-height: 1.7;
 }
@@ -966,7 +975,7 @@ textarea.editorial-field:placeholder-shown {
 
 .review-ledger dt {
     color: var(--muted);
-    font-size: 0.74rem;
+    font-size: 0.75rem;
     font-weight: 750;
 }
 
@@ -1031,7 +1040,7 @@ textarea.editorial-field:placeholder-shown {
     border: 1.5px solid var(--rule);
     background: var(--yellow);
     color: var(--accent-ink);
-    font-size: 0.73rem;
+    font-size: 0.78rem;
     font-weight: 900;
 }
 
@@ -1173,7 +1182,7 @@ textarea.editorial-field:placeholder-shown {
 .publication-message time,
 .unscheduled-time {
     color: var(--muted);
-    font-size: 0.67rem;
+    font-size: 0.75rem;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
@@ -1186,13 +1195,6 @@ textarea.editorial-field:placeholder-shown {
     line-height: 1.9;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-}
-
-.publication-message footer {
-    margin-top: 9px;
-    color: var(--blue-deep);
-    font-size: 0.64rem;
-    font-weight: 800;
 }
 
 .day-break {
@@ -1259,7 +1261,7 @@ textarea.editorial-field:placeholder-shown {
 .batch-facts dt {
     margin-bottom: 2px;
     color: var(--batch-muted);
-    font-size: 0.68rem;
+    font-size: 0.75rem;
     font-weight: 800;
 }
 
@@ -1302,7 +1304,9 @@ textarea.editorial-field:placeholder-shown {
 
 .primary-button:disabled {
     cursor: not-allowed;
-    opacity: 0.5;
+    border-color: var(--disabled-border);
+    background: var(--disabled-background);
+    color: var(--disabled-color);
     box-shadow: none;
 }
 
@@ -1355,7 +1359,7 @@ textarea.editorial-field:placeholder-shown {
     padding: 0;
     list-style: none;
     color: var(--muted);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
@@ -1401,7 +1405,7 @@ textarea.editorial-field:placeholder-shown {
     border: 1.5px solid var(--rule);
     background: var(--yellow);
     color: var(--accent-ink);
-    font-size: 0.67rem;
+    font-size: 0.75rem;
     font-weight: 900;
 }
 
@@ -1428,7 +1432,7 @@ textarea.editorial-field:placeholder-shown {
 
 .flow-file small {
     color: var(--muted);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
 }
 
 .flow-line {
@@ -1482,7 +1486,7 @@ textarea.editorial-field:placeholder-shown {
 
 .flow-message small {
     color: var(--muted);
-    font-size: 0.62rem;
+    font-size: 0.75rem;
     font-weight: 700;
 }
 
@@ -1499,7 +1503,7 @@ textarea.editorial-field:placeholder-shown {
     padding: 4px 8px;
     background: var(--coral);
     color: var(--accent-ink);
-    font-size: 0.61rem;
+    font-size: 0.75rem;
     font-weight: 850;
 }
 
@@ -1580,7 +1584,7 @@ textarea.editorial-field:placeholder-shown {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(46px, 8vw, 115px);
+    padding: clamp(38px, 5.5vw, 82px);
     border-left: 3px solid var(--rule-strong);
     background: var(--paper);
 }
@@ -1600,25 +1604,25 @@ textarea.editorial-field:placeholder-shown {
 
 .login-intro h1 {
     max-width: 580px;
-    margin: 24px 0 0;
-    font-size: clamp(2.6rem, 5vw, 4.7rem);
+    margin: 18px 0 0;
+    font-size: clamp(2.5rem, 4.5vw, 4.2rem);
     line-height: 1.03;
 }
 
 .login-intro > p {
     max-width: 60ch;
-    margin: 20px 0 0;
+    margin: 14px 0 0;
     color: var(--muted);
     font-size: 0.9rem;
-    line-height: 2;
+    line-height: 1.85;
 }
 
 .privacy-note {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin-top: 34px;
-    padding: 15px 0;
+    margin-top: 22px;
+    padding: 13px 0;
     border-top: 2px solid var(--rule-strong);
 }
 
@@ -1639,7 +1643,7 @@ textarea.editorial-field:placeholder-shown {
 .privacy-note small {
     margin-top: 3px;
     color: var(--muted);
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     line-height: 1.6;
 }
 
@@ -1647,7 +1651,7 @@ textarea.editorial-field:placeholder-shown {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding: clamp(36px, 6vw, 80px);
+    padding: clamp(30px, 5vw, 68px);
     background: var(--paper-white);
 }
 
@@ -1657,7 +1661,7 @@ textarea.editorial-field:placeholder-shown {
 }
 
 .login-heading p {
-    margin: 6px 0 22px;
+    margin: 6px 0 16px;
     color: var(--muted);
     font-size: 0.75rem;
     line-height: 1.8;
@@ -1671,19 +1675,19 @@ textarea.editorial-field:placeholder-shown {
 }
 
 .login-panel .field-group {
-    margin-top: 15px;
+    margin-top: 12px;
 }
 
 .field-help {
     color: var(--muted);
-    font-size: 0.63rem;
+    font-size: 0.72rem;
     line-height: 1.65;
 }
 
 .login-help {
-    margin: 14px 0 0;
+    margin: 10px 0 0;
     color: var(--muted);
-    font-size: 0.65rem;
+    font-size: 0.72rem;
     line-height: 1.7;
 }
 
@@ -1691,7 +1695,7 @@ textarea.editorial-field:placeholder-shown {
     display: flex;
     align-items: center;
     gap: 18px;
-    margin-top: 24px;
+    margin-top: 18px;
 }
 
 .saved-session {
@@ -1812,7 +1816,7 @@ textarea.editorial-field:placeholder-shown {
 
     .login-intro,
     .login-panel {
-        padding: 50px 38px;
+        padding: 38px 32px;
     }
 }
 
@@ -2031,21 +2035,57 @@ textarea.editorial-field:placeholder-shown {
 
     .login-intro,
     .login-panel {
-        padding: 42px 20px;
         border: 0;
     }
 
     .login-intro {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        align-items: center;
+        gap: 10px 14px;
+        padding: 18px 20px 20px;
         border-bottom: 3px solid var(--rule-strong);
     }
 
+    .login-mark {
+        width: 44px;
+        height: 44px;
+    }
+
     .login-intro h1 {
-        font-size: clamp(2.7rem, 14vw, 4rem);
+        margin: 0;
+        font-size: clamp(2rem, 10vw, 2.7rem);
+        line-height: 1.05;
+    }
+
+    .login-intro > p {
+        display: none;
+    }
+
+    .privacy-note {
+        grid-column: 1 / -1;
+        align-items: flex-start;
+        margin-top: 2px;
+        padding: 10px 0 0;
+    }
+
+    .login-panel {
+        padding: 24px 20px 32px;
+    }
+
+    .login-heading h2 {
+        font-size: 1.55rem;
+    }
+
+    .login-panel .field-group {
+        margin-top: 10px;
     }
 
     .login-actions {
         align-items: stretch;
         flex-direction: column;
+        gap: 10px;
+        margin-top: 16px;
     }
 
     .site-footer {

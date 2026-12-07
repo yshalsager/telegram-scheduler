@@ -32,6 +32,7 @@ export function splitTextContent(content, lineSeparator) {
 
         // Extract and join the note's lines
         const noteLines = lines.slice(startIdx, endIdx)
+        noteLines[0] = noteLines[0].slice(lineSeparator.length)
         const noteText = noteLines.join('\n')
 
         splittedText.push({

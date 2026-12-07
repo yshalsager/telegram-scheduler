@@ -103,7 +103,7 @@ function log_out_and_notify() {
                     </p>
                 </div>
                 <label class="field-group">
-                    <span>API ID</span>
+                    <span dir="ltr">API ID</span>
                     <input
                         class="editorial-field"
                         name="apiID"
@@ -118,7 +118,7 @@ function log_out_and_notify() {
                     </small>
                 </label>
                 <label class="field-group">
-                    <span>API Hash</span>
+                    <span dir="ltr">API Hash</span>
                     <input
                         class="editorial-field"
                         name="apiHash"
